@@ -4,7 +4,7 @@ import asyncio
 import sys
 from pathlib import Path
 
-from .config import CompetitionConfig, ModelConfig, WORKSPACES_DIR, get_available_models
+from .config import WORKSPACES_DIR, CompetitionConfig, ModelConfig, get_available_models
 from .data_generator import generate_financial_csv
 from .orchestrator import CompetitionEvent, run_competition
 from .websocket_server import run_server
@@ -172,8 +172,8 @@ def main():
     server_parser = subparsers.add_parser("server", help="Run the WebSocket server")
     server_parser.add_argument(
         "--host",
-        default="0.0.0.0",
-        help="Host to bind to (default: 0.0.0.0)",
+        default="127.0.0.1",
+        help="Host to bind to (default: 127.0.0.1; use 0.0.0.0 to expose on the network)",
     )
     server_parser.add_argument(
         "-p", "--port",
@@ -219,7 +219,7 @@ def main():
     )
 
     # Clean command
-    clean_parser = subparsers.add_parser("clean", help="Clean up workspaces")
+    subparsers.add_parser("clean", help="Clean up workspaces")
 
     args = parser.parse_args()
 

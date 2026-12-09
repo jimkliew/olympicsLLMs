@@ -1,6 +1,7 @@
 """Configuration for the Orchestrator Agent Prompting Contest."""
 import subprocess
 from pathlib import Path
+
 from pydantic import BaseModel
 
 
@@ -26,6 +27,7 @@ def get_available_models(ollama_host: str = "http://localhost:11434") -> list[Mo
             capture_output=True,
             text=True,
             timeout=10,
+            check=False,
         )
         # Use all 4 available models
         allowed_models = {"gpt-oss:20b", "deepseek-r1:8b", "llama3.2:3b", "qwen3-vl:8b"}

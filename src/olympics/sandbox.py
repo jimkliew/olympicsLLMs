@@ -4,10 +4,10 @@ import os
 import shutil
 import tempfile
 import uuid
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
-from typing import Callable
 
 
 @dataclass
@@ -232,7 +232,7 @@ class Sandbox:
                 execution_time=execution_time,
             )
 
-        except asyncio.TimeoutError:
+        except TimeoutError:
             execution_time = asyncio.get_event_loop().time() - start_time
             result = ExecutionResult(
                 success=False,
