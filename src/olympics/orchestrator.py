@@ -2,16 +2,21 @@
 import asyncio
 import re
 import time
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import datetime
 from enum import Enum
 from pathlib import Path
-from typing import Callable
 
-from .config import AGENT_MARKERS, COMPETITION_PROMPT, CompetitionConfig, ModelConfig, WORKSPACES_DIR
+from .config import (
+    COMPETITION_PROMPT,
+    WORKSPACES_DIR,
+    CompetitionConfig,
+    ModelConfig,
+)
 from .data_generator import generate_financial_csv
-from .ollama_client import OllamaClient, ParsedResponse, StreamEvent
-from .resource_monitor import ResourceMonitor, ResourceSnapshot, CompetitorMetrics
+from .ollama_client import OllamaClient, StreamEvent
+from .resource_monitor import ResourceMonitor, ResourceSnapshot
 from .sandbox import Sandbox, SandboxEvent, SandboxManager
 from .verifier import VerificationResult, calculate_score, compare_csvs
 

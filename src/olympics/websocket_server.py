@@ -1,21 +1,24 @@
 """WebSocket server for streaming competition events to the dashboard."""
 import asyncio
-import json
+import os
 import shutil
 from contextlib import asynccontextmanager
-from dataclasses import asdict
 from datetime import datetime
-from typing import Any
 
+import httpx
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
-from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
-import httpx
-
-from .config import CompetitionConfig, ModelConfig, PROJECT_ROOT, WORKSPACES_DIR, get_available_models, COMPETITION_PROMPT
+from .config import (
+    COMPETITION_PROMPT,
+    PROJECT_ROOT,
+    WORKSPACES_DIR,
+    CompetitionConfig,
+    ModelConfig,
+    get_available_models,
+)
 from .orchestrator import Competition, CompetitionEvent, CompetitorStatus
 
 
@@ -101,7 +104,6 @@ async def lifespan(app: FastAPI):
     """Lifespan context manager for FastAPI."""
     yield
     # Cleanup on shutdown
-    global current_competition
     if current_competition:
         await current_competition.cleanup()
 
@@ -112,10 +114,19 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
-# CORS for frontend
+# CORS for frontend (the dashboard is same-origin or proxied by Vite in dev).
+# Override with a comma-separated list in OLYMPICS_CORS_ORIGINS if needed.
+CORS_ORIGINS = [
+    origin.strip()
+    for origin in os.environ.get(
+        "OLYMPICS_CORS_ORIGINS",
+        "http://localhost:5173,http://127.0.0.1:5173,http://localhost:8000,http://127.0.0.1:8000",
+    ).split(",")
+    if origin.strip()
+]
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=CORS_ORIGINS,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -170,7 +181,6 @@ async def get_competition_prompt():
 @app.get("/api/status")
 async def get_status():
     """Get current competition status."""
-    global current_competition
 
     if not current_competition:
         return {"running": False, "competitors": []}
@@ -292,7 +302,6 @@ async def start_competition(request: CompetitionRequest):
 
 async def run_competition_task():
     """Background task to run the competition."""
-    global current_competition
     if current_competition:
         try:
             await current_competition.run()
@@ -413,7 +422,7 @@ if frontend_dist.exists():
     app.mount("/", StaticFiles(directory=str(frontend_dist), html=True), name="frontend")
 
 
-def run_server(host: str = "0.0.0.0", port: int = 8000):
+def run_server(host: str = "127.0.0.1", port: int = 8000):
     """Run the WebSocket server."""
     import uvicorn
     uvicorn.run(app, host=host, port=port)

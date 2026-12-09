@@ -4,7 +4,6 @@ import random
 from datetime import datetime, timedelta
 from pathlib import Path
 
-
 SECTORS = [
     "Technology", "Healthcare", "Finance", "Energy", "Consumer Goods",
     "Industrial", "Materials", "Utilities", "Real Estate", "Communications"

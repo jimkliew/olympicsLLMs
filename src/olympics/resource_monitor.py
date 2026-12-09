@@ -1,9 +1,8 @@
 """Resource monitoring for CPU/GPU metrics during inference."""
 import asyncio
-import os
 import time
-from dataclasses import dataclass, field
-from typing import Callable
+from collections.abc import Callable
+from dataclasses import dataclass
 
 try:
     import psutil
